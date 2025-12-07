@@ -1,0 +1,25 @@
+{
+  "name": "Pento Drawing & Animation App",
+  "short_name": "Pento Draw",
+  "description": "A professional drawing and animation app with layers, frames, and animation support",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1e1e",
+  "theme_color": "#2d7df9",
+  "orientation": "any",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232d7df9' width='192' height='192'/><circle cx='96' cy='96' r='40' fill='%23fff'/><path d='M60 96c0-20 16-36 36-36s36 16 36 36-16 36-36 36-36-16-36-36z' fill='%232d7df9'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%232d7df9' width='512' height='512'/><circle cx='256' cy='256' r='100' fill='%23fff'/><path d='M150 256c0-58 48-106 106-106s106 48 106 106-48 106-106 106-106-48-106-106z' fill='%232d7df9'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

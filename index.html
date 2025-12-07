@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2d7df9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="Pento Drawing & Animation App"
+    />
+    <title>Pento Drawing & Animation App</title>
+    <link rel="icon" type="image/png" href="public/Images/logo.png" />
+    <link rel="apple-touch-icon" href="public/Images/logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Top Toolbar -->
+      <div class="top-toolbar">
+        <div class="toolbar-group">
+          <label>Tool:</label>
+          <select id="toolSelect" class="tool-select">
+            <option value="pen">Pen</option>
+            <option value="brush">Brush</option>
+            <option value="eraser">Eraser</option>
+            <option value="bucket">Bucket Fill</option>
+            <option value="select">Copy Tool</option>
+            <option value="shape">Shape</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group" id="shapeTypeGroup" style="display: none">
+          <label>Shape:</label>
+          <select id="shapeType" class="tool-select">
+            <option value="rectangle">Rectangle</option>
+            <option value="circle">Circle</option>
+            <option value="line">Line</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <label>Color:</label>
+          <input
+            type="color"
+            id="colorPicker"
+            value="#000000"
+            class="color-picker"
+          />
+        </div>
+
+        <div class="toolbar-group">
+          <label>Brush Size:</label>
+          <button id="brushSizeDecBtn" class="slider-btn" title="Decrease">
+            −
+          </button>
+          <input
+            type="range"
+            id="brushSize"
+            min="1"
+            max="100"
+            value="5"
+            class="slider"
+          />
+          <button id="brushSizeIncBtn" class="slider-btn" title="Increase">
+            +
+          </button>
+          <span id="brushSizeDisplay">5</span>px
+        </div>
+
+        <div class="toolbar-group">
+          <label>Opacity:</label>
+          <button id="opacityDecBtn" class="slider-btn" title="Decrease">
+            −
+          </button>
+          <input
+            type="range"
+            id="opacity"
+            min="0"
+            max="100"
+            value="100"
+            class="slider"
+          />
+          <button id="opacityIncBtn" class="slider-btn" title="Increase">
+            +
+          </button>
+          <span id="opacityDisplay">100</span>%
+        </div>
+
+        <div class="toolbar-group">
+          <button id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
+          <button id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="helpBtn" class="help-btn">?</button>
+          <button id="clearBtn" class="danger-btn">Clear Canvas</button>
+          <button id="downloadBtn">⬇ Download</button>
+        </div>
+      </div>
+
+      <!-- Fixed Toggle Buttons (always visible) -->
+      <div class="fixed-toggle-buttons">
+        <button
+          id="toggleTopBar"
+          title="Toggle top toolbar (T)"
+          class="toggle-btn"
+        >
+          ▲
+        </button>
+        <button
+          id="toggleRightBar"
+          title="Toggle right sidebar (R)"
+          class="toggle-btn"
+        >
+          ▶
+        </button>
+        <button
+          id="toggleFullscreen"
+          title="Full canvas (Esc)"
+          class="toggle-btn"
+        >
+          ⛶
+        </button>
+      </div>
+
+      <div class="main-content">
+        <!-- Canvas Area -->
+        <div class="canvas-container">
+          <canvas id="drawingCanvas"></canvas>
+          <div id="cursorGuide" class="cursor-guide"></div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-sidebar">
+          <!-- Layers Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Layers</h3>
+              <button id="addLayerBtn" title="Add new layer">+</button>
+            </div>
+            <div id="layersList" class="layers-list">
+              <!-- Layers will be added here -->
+            </div>
+          </div>
+
+          <!-- Animation Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Animation</h3>
+              <button id="addFrameBtn" title="Add new frame">+</button>
+            </div>
+
+            <div class="animation-controls">
+              <button id="playBtn" class="play-btn">▶ Play</button>
+              <button id="stopBtn" class="stop-btn">⏹ Stop</button>
+            </div>
+
+            <div class="frame-speed-control">
+              <label>Speed</label>
+              <div>
+                <button
+                  id="frameSpeedDecBtn"
+                  class="slider-btn"
+                  title="Decrease"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="frameSpeed"
+                  min="1"
+                  max="60"
+                  value="10"
+                  class="slider"
+                />
+                <button
+                  id="frameSpeedIncBtn"
+                  class="slider-btn"
+                  title="Increase"
+                >
+                  +
+                </button>
+                <span id="frameSpeedDisplay">10</span> fps
+              </div>
+            </div>
+
+            <div class="onion-skin-control">
+              <label>
+                <input type="checkbox" id="onionSkinToggle" checked />
+                Onion Skin
+              </label>
+              <div>
+                <button
+                  id="onionOpacityDecBtn"
+                  class="slider-btn"
+                  title="Decrease"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="onionSkinOpacity"
+                  min="0"
+                  max="100"
+                  value="30"
+                  class="slider"
+                />
+                <button
+                  id="onionOpacityIncBtn"
+                  class="slider-btn"
+                  title="Increase"
+                >
+                  +
+                </button>
+                <span id="onionSkinOpacityDisplay">30</span>%
+              </div>
+            </div>
+
+            <div id="framesList" class="frames-list">
+              <!-- Frames will be added here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toggle Bar (shown when bars are hidden) -->
+    <div id="floatingToggleBar" class="floating-toggle-bar">
+      <button
+        id="floatingToggleTop"
+        title="Show top toolbar (T)"
+        class="floating-toggle-btn"
+      >
+        ◀
+      </button>
+      <button
+        id="floatingToggleSide"
+        title="Show right sidebar (R)"
+        class="floating-toggle-btn"
+      >
+        ▶
+      </button>
+      <button
+        id="floatingToggleFullscreen"
+        title="Exit fullscreen (Esc)"
+        class="floating-toggle-btn"
+      >
+        ⛶
+      </button>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Info</h2>
+          <button id="closeHelpBtn" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Pento is a simple animation and drawing app with support for layers,
+            frames by frame animation, copy tool, and more. It's designed simple
+            and beginer friendly so anyone can make masterpieces on the go.
+            <br />
+            Pento was created by
+            <a
+              href="https://linktr.ee/gamecoder3d"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Gamecoder3D</a
+            >
+            and you can find out more about its development on
+            <a
+              href="https://github.com/Gamecoder3D/Pento-Draw"
+              target="_blank"
+              rel="noopener noreferrer"
+              >github</a
+            >.
+          </p>
+          <br />
+          <h3>Keyboard Shortcuts & Features</h3>
+          <br />
+          <div class="shortcuts-section">
+            <h3>Drawing Tools</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item"><kbd>P</kbd> - Pen</div>
+              <div class="shortcut-item"><kbd>B</kbd> - Brush</div>
+              <div class="shortcut-item"><kbd>E</kbd> - Eraser</div>
+              <div class="shortcut-item"><kbd>F</kbd> - Bucket Fill</div>
+              <div class="shortcut-item"><kbd>C</kbd> - Copy Tool</div>
+              <div class="shortcut-item"><kbd>S</kbd> - Shape Tool</div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Shape Tools (Ctrl+Key)</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item"><kbd>Ctrl+R</kbd> - Rectangle</div>
+              <div class="shortcut-item"><kbd>Ctrl+C</kbd> - Circle</div>
+              <div class="shortcut-item"><kbd>Ctrl+L</kbd> - Line</div>
+              <div class="shortcut-item">
+                Click and drag to draw. Release to finalize.
+              </div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Copy Tool</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item">Click and drag to select area</div>
+              <div class="shortcut-item">Drag selection to move it</div>
+              <div class="shortcut-item">
+                Click the red X to clear selection
+              </div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Animation & Frames</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item">
+                <kbd>Space</kbd> - Play/Pause Animation
+              </div>
+              <div class="shortcut-item">+ button - Add blank frame</div>
+              <div class="shortcut-item">Click frame to select it</div>
+              <div class="shortcut-item">
+                Click ↑↓ arrows on frames to reorder
+              </div>
+              <div class="shortcut-item">🗑 button - Delete frame</div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Layers</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item">+ button - Add new layer</div>
+              <div class="shortcut-item">
+                Checkbox - Toggle layer visibility
+              </div>
+              <div class="shortcut-item">Click layer name to select it</div>
+              <div class="shortcut-item">📋 button - Duplicate layer</div>
+              <div class="shortcut-item">🗑 button - Delete layer</div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Interface Controls</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item"><kbd>T</kbd> - Toggle top toolbar</div>
+              <div class="shortcut-item">
+                <kbd>R</kbd> - Toggle right sidebar
+              </div>
+              <div class="shortcut-item">
+                <kbd>Esc</kbd> - Toggle fullscreen mode
+              </div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Editing</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item"><kbd>Ctrl+Z</kbd> - Undo</div>
+              <div class="shortcut-item"><kbd>Ctrl+Y</kbd> - Redo</div>
+              <div class="shortcut-item">
+                Color Picker - Change drawing color
+              </div>
+              <div class="shortcut-item">
+                Brush Size - Adjust brush thickness
+              </div>
+              <div class="shortcut-item">
+                Opacity - Adjust drawing transparency
+              </div>
+            </div>
+          </div>
+          <div class="shortcuts-section">
+            <h3>Onion Skin</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item">
+                Checkbox - Enable/Disable onion skin
+              </div>
+              <div class="shortcut-item">
+                Opacity Slider - Adjust transparency (0-100%)
+              </div>
+              <div class="shortcut-item">
+                Shows previous and next frames semi-transparent
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Download Modal -->
+    <div id="downloadModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Download Options</h2>
+          <button id="closeDownloadBtn" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="download-warning">
+            <strong>⚠️ Reminder:</strong> Turn off onion skin before downloading
+            to avoid it appearing in your image!
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="exportLayersToggle" />
+            Export layers separately (layers as individual PNGs)
+          </label>
+          <div class="download-options">
+            <button id="downloadCurrentBtn" class="download-option-btn">
+              📄 Download Current Frame (PNG)
+            </button>
+            <button id="downloadAllFramesBtn" class="download-option-btn">
+              📋 Download All Frames as ZIP
+            </button>
+            <button id="downloadGifBtn" class="download-option-btn">
+              🎬 Download as GIF Animation (Speed is same as your animation
+              speed)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GIF Format Modal -->
+    <div id="gifFormatModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>GIF Format Options</h2>
+          <button id="closeGifFormatBtn" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="download-options">
+            <button id="downloadGifTransparentBtn" class="download-option-btn">
+              🎬 Transparent Background
+            </button>
+            <button id="downloadGifWhiteBtn" class="download-option-btn">
+              🎬 White Background
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <!-- Service Worker Registration -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("service-worker.js")
+          .catch((err) =>
+            console.log("Service Worker registration failed:", err)
+          );
+      }
+    </script>
+  </body>
+</html>
